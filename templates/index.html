@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMS Spam Detection</title>
+    <style>
+        body {
+    
+            background-image: url('https://ventraip.com.au/wp-content/uploads/2019/01/Identifying-Email-Spam-e1546917445161.png');
+            background-size: cover;
+            color: white;
+
+        }
+        .card {
+            background-color: rgba(0, 0, 0, 0.7); /* Add some transparency to the card background */
+            width: 50%;
+            margin: 50px auto;
+            padding: 20px;
+        }
+        .card-header {
+            text-align: center;
+        }
+        form {
+            text-align: center;
+        }
+        label {
+            margin-bottom: 30px; /* Adjust the margin between the label and the input field */
+            display: block; /* Ensures each label and input pair appears on a new line */
+        }
+        p {
+            text-align: center; /* Center-align the Prediction p tag */
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="card">
+                <div class="card-header">
+                    <h1>SMS Spam Detection</h1>
+                    <label for="message">Enter your message:</label>
+                </div>
+                <div>
+                    <form action="/predict" method="post">
+                        <input type="text" name="message" id="message" required>
+                        <button type="submit">Predict</button>
+                    </form>
+                    {% if message %}
+                        <p>Your message: {{ message }}</p>
+                        <p>Prediction: {{ result_label }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
