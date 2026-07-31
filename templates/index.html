@@ -3,27 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Spam & Phishing Mail Classifier | Machine Learning Demo</title>
-    <meta name="description" content="AI-powered SMS and Email Spam Detection web application using Naive Bayes Machine Learning Pipeline.">
+    <title>Sentinel AI | Advanced Email & SMS Spam Classifier</title>
+    <meta name="description" content="Next-generation AI Spam & Phishing Detection powered by Naive Bayes Machine Learning and Flask REST API.">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
-            --bg-dark: #0f172a;
-            --bg-card: rgba(30, 41, 59, 0.7);
-            --border-color: rgba(255, 255, 255, 0.1);
-            --accent-primary: #6366f1;
-            --accent-primary-hover: #4f46e5;
-            --spam-color: #ef4444;
-            --spam-bg: rgba(239, 68, 68, 0.15);
-            --ham-color: #10b981;
-            --ham-bg: rgba(16, 185, 129, 0.15);
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
+            --bg-body: #090d16;
+            --bg-card: rgba(18, 24, 38, 0.75);
+            --bg-card-hover: rgba(26, 34, 53, 0.85);
+            --border-glow: rgba(99, 102, 241, 0.2);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --primary-hover: #4f46e5;
+            
+            --spam-red: #f43f5e;
+            --spam-glow: rgba(244, 63, 94, 0.3);
+            --spam-bg: rgba(244, 63, 94, 0.1);
+            
+            --ham-green: #10b981;
+            --ham-glow: rgba(16, 185, 129, 0.3);
+            --ham-bg: rgba(16, 185, 129, 0.1);
+            
+            --text-heading: #f8fafc;
+            --text-body: #cbd5e1;
+            --text-muted: #64748b;
         }
 
         * {
@@ -33,439 +43,897 @@
         }
 
         body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 70%);
-            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-body);
             min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
             display: flex;
             flex-direction: column;
-            align-items: center;
-            padding: 2rem 1rem;
         }
 
-        .container {
+        /* Animated Background Gradients & Mesh */
+        .bg-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.35;
+            animation: floatOrb 20s infinite alternate ease-in-out;
+        }
+
+        .orb-1 {
+            width: 500px;
+            height: 500px;
+            background: #4f46e5;
+            top: -10%;
+            left: -10%;
+        }
+
+        .orb-2 {
+            width: 450px;
+            height: 450px;
+            background: #e11d48;
+            bottom: -10%;
+            right: -10%;
+            animation-delay: -7s;
+        }
+
+        .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: #059669;
+            top: 40%;
+            left: 45%;
+            animation-delay: -14s;
+        }
+
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            50% { transform: translate(60px, 40px) scale(1.1); }
+            100% { transform: translate(-40px, 80px) scale(0.95); }
+        }
+
+        /* Grid Overlay */
+        .bg-grid {
+            position: fixed;
+            top: 0;
+            left: 0;
             width: 100%;
-            max-width: 800px;
+            height: 100%;
+            background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 32px 32px;
+            z-index: -1;
+            pointer-events: none;
         }
 
-        header {
-            text-align: center;
-            margin-bottom: 2.5rem;
+        .wrapper {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 2.5rem 1.25rem;
+            width: 100%;
+            flex: 1;
         }
 
-        .badge {
-            display: inline-flex;
+        /* Top Navbar */
+        nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 3rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+            border-radius: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .brand-name {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            letter-spacing: -0.03em;
+        }
+
+        .brand-name span {
+            color: var(--primary);
+        }
+
+        .nav-status {
+            display: flex;
             align-items: center;
             gap: 0.5rem;
-            background: rgba(99, 102, 241, 0.15);
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            color: #a5b4fc;
-            padding: 0.35rem 0.85rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #34d399;
+            padding: 0.4rem 0.85rem;
             border-radius: 9999px;
-            font-size: 0.85rem;
-            font-weight: 500;
+            font-size: 0.825rem;
+            font-weight: 600;
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: blink 1.8s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Hero Header */
+        .hero {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            line-height: 1.15;
+            letter-spacing: -0.035em;
             margin-bottom: 1rem;
         }
 
-        .badge .pulse {
-            width: 8px;
-            height: 8px;
-            background-color: #10b981;
-            border-radius: 50%;
-            box-shadow: 0 0 8px #10b981;
-            animation: pulse-anim 2s infinite;
-        }
-
-        @keyframes pulse-anim {
-            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
-            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-        }
-
-        h1 {
-            font-family: 'Outfit', sans-serif;
-            font-size: 2.5rem;
-            font-weight: 800;
-            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+        .hero h1 span {
+            background: linear-gradient(135deg, #818cf8 0%, #c084fc 50%, #f43f5e 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            letter-spacing: -0.025em;
-            margin-bottom: 0.75rem;
         }
 
-        p.subtitle {
+        .hero p {
+            font-size: 1.1rem;
             color: var(--text-muted);
-            font-size: 1.05rem;
-            line-height: 1.5;
+            max-width: 620px;
+            margin: 0 auto;
+            line-height: 1.6;
         }
 
-        .main-card {
-            background: var(--bg-card);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--border-color);
-            border-radius: 1.25rem;
-            padding: 2rem;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        /* Mode Switch Tabs */
+        .tab-bar {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
             margin-bottom: 2rem;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 0.35rem;
+            border-radius: 0.85rem;
+            border: 1px solid var(--border-subtle);
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
         }
 
-        .form-group {
-            margin-bottom: 1.5rem;
-        }
-
-        label {
-            display: block;
-            font-size: 0.95rem;
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.6rem 1.25rem;
+            border-radius: 0.6rem;
+            font-size: 0.9rem;
             font-weight: 600;
-            margin-bottom: 0.5rem;
-            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: white;
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Glassmorphism Main Card */
+        .glass-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow);
+            border-radius: 1.5rem;
+            padding: 2.25rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.3s ease;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+        }
+
+        /* Textarea & Inputs */
+        .input-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.65rem;
+        }
+
+        .input-header label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-heading);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .char-counter {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
         }
 
         textarea {
             width: 100%;
-            height: 120px;
-            background: rgba(15, 23, 42, 0.6);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 0.75rem;
-            padding: 1rem;
-            color: var(--text-main);
+            height: 140px;
+            background: rgba(9, 13, 22, 0.7);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1rem;
+            padding: 1.1rem;
+            color: var(--text-heading);
             font-family: inherit;
             font-size: 1rem;
+            line-height: 1.5;
             resize: vertical;
-            transition: all 0.2s ease;
+            transition: all 0.25s ease;
         }
 
         textarea:focus {
             outline: none;
-            border-color: var(--accent-primary);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-glow);
+            background: rgba(9, 13, 22, 0.9);
         }
 
-        .samples-container {
+        /* Preset Chips */
+        .chips-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin: 1.25rem 0 0.65rem 0;
+        }
+
+        .chips-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .chip {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-body);
+            padding: 0.45rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.825rem;
+            font-weight: 500;
+            cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-            margin-top: 0.75rem;
-        }
-
-        .samples-label {
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            font-weight: 500;
-        }
-
-        .sample-pill {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            color: #cbd5e1;
-            padding: 0.3rem 0.75rem;
-            border-radius: 0.5rem;
-            font-size: 0.8rem;
-            cursor: pointer;
+            gap: 0.4rem;
             transition: all 0.2s ease;
         }
 
-        .sample-pill:hover {
-            background: rgba(99, 102, 241, 0.2);
-            border-color: var(--accent-primary);
+        .chip:hover {
+            background: rgba(99, 102, 241, 0.15);
+            border-color: var(--primary);
             color: white;
+            transform: translateY(-1px);
         }
 
-        .btn-submit {
+        .chip.spam-chip:hover {
+            background: rgba(244, 63, 94, 0.15);
+            border-color: var(--spam-red);
+        }
+
+        .chip.ham-chip:hover {
+            background: rgba(16, 185, 129, 0.15);
+            border-color: var(--ham-green);
+        }
+
+        /* Submit Button */
+        .btn-analyze {
             width: 100%;
-            background: linear-gradient(135deg, var(--accent-primary) 0%, #4338ca 100%);
+            background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
             color: white;
             border: none;
-            padding: 0.9rem;
-            border-radius: 0.75rem;
-            font-size: 1rem;
-            font-weight: 600;
+            padding: 1.05rem;
+            border-radius: 0.85rem;
+            font-size: 1.05rem;
+            font-weight: 700;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.5rem;
-            transition: transform 0.15s ease, box-shadow 0.2s ease;
-            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+            gap: 0.6rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 10px 25px -5px var(--primary-glow);
         }
 
-        .btn-submit:hover {
+        .btn-analyze:hover {
             transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+            box-shadow: 0 15px 35px -5px rgba(99, 102, 241, 0.6);
+            background: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%);
         }
 
-        .btn-submit:active {
+        .btn-analyze:active {
             transform: translateY(0);
         }
 
-        /* Results Card */
-        .result-box {
+        /* Analysis Result Showcase Card */
+        .result-container {
             margin-top: 2rem;
-            padding: 1.5rem;
-            border-radius: 1rem;
-            animation: fadeIn 0.4s ease-in-out;
+            padding: 1.75rem;
+            border-radius: 1.25rem;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
             to { opacity: 1; transform: translateY(0); }
         }
 
-        .result-box.SPAM {
+        .result-container.SPAM {
             background: var(--spam-bg);
-            border: 1px solid rgba(239, 68, 68, 0.3);
+            border: 1px solid var(--spam-glow);
+            box-shadow: 0 10px 30px -10px var(--spam-glow);
         }
 
-        .result-box.HAM {
+        .result-container.HAM {
             background: var(--ham-bg);
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            border: 1px solid var(--ham-glow);
+            box-shadow: 0 10px 30px -10px var(--ham-glow);
         }
 
-        .result-header {
+        .result-top {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 1rem;
-        }
-
-        .result-title {
-            display: flex;
-            align-items: center;
-            gap: 0.6rem;
-            font-family: 'Outfit', sans-serif;
-            font-size: 1.4rem;
-            font-weight: 700;
-        }
-
-        .result-box.SPAM .result-title { color: var(--spam-color); }
-        .result-box.HAM .result-title { color: var(--ham-color); }
-
-        .confidence-tag {
-            font-size: 0.9rem;
-            font-weight: 600;
-            padding: 0.25rem 0.75rem;
-            border-radius: 9999px;
-            background: rgba(0, 0, 0, 0.3);
-        }
-
-        .result-message-preview {
-            background: rgba(15, 23, 42, 0.5);
-            padding: 0.85rem 1rem;
-            border-radius: 0.6rem;
-            font-size: 0.9rem;
-            color: #e2e8f0;
             margin-bottom: 1.25rem;
-            border-left: 3px solid rgba(255, 255, 255, 0.2);
-            font-style: italic;
+            flex-wrap: wrap;
+            gap: 1rem;
         }
 
-        .prob-bar-container {
-            margin-top: 1rem;
-        }
-
-        .prob-labels {
+        .result-banner {
             display: flex;
-            justify-content: space-between;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            margin-bottom: 0.4rem;
-            font-weight: 500;
+            align-items: center;
+            gap: 0.85rem;
         }
 
-        .progress-track {
-            height: 10px;
-            background: rgba(15, 23, 42, 0.8);
-            border-radius: 9999px;
-            overflow: hidden;
-            display: flex;
-        }
-
-        .progress-fill-spam {
-            background: linear-gradient(90deg, #f87171, #ef4444);
-            height: 100%;
-            transition: width 0.6s ease;
-        }
-
-        .progress-fill-ham {
-            background: linear-gradient(90deg, #34d399, #10b981);
-            height: 100%;
-            transition: width 0.6s ease;
-        }
-
-        /* Feature Section for Portfolio */
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 1.25rem;
-            margin-top: 2rem;
-        }
-
-        .feature-card {
-            background: rgba(30, 41, 59, 0.4);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            padding: 1.25rem;
-            border-radius: 0.85rem;
-            text-align: left;
-        }
-
-        .feature-icon {
-            width: 40px;
-            height: 40px;
-            background: rgba(99, 102, 241, 0.15);
-            color: var(--accent-primary);
-            border-radius: 0.6rem;
+        .result-badge-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 1rem;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-bottom: 0.75rem;
+            color: white;
         }
 
-        .feature-card h3 {
-            font-size: 1rem;
-            font-weight: 600;
-            margin-bottom: 0.35rem;
+        .SPAM .result-badge-icon {
+            background: var(--spam-red);
+            box-shadow: 0 0 20px var(--spam-glow);
         }
 
-        .feature-card p {
+        .HAM .result-badge-icon {
+            background: var(--ham-green);
+            box-shadow: 0 0 20px var(--ham-glow);
+        }
+
+        .result-title-text h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+
+        .SPAM .result-title-text h2 { color: var(--spam-red); }
+        .HAM .result-title-text h2 { color: var(--ham-green); }
+
+        .result-title-text p {
             font-size: 0.85rem;
             color: var(--text-muted);
-            line-height: 1.4;
         }
 
+        .confidence-score {
+            text-align: right;
+            background: rgba(9, 13, 22, 0.6);
+            padding: 0.6rem 1.1rem;
+            border-radius: 0.85rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .confidence-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-heading);
+        }
+
+        .confidence-lbl {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .analyzed-text-quote {
+            background: rgba(9, 13, 22, 0.7);
+            border-left: 4px solid var(--primary);
+            padding: 1rem 1.25rem;
+            border-radius: 0 0.75rem 0.75rem 0;
+            font-size: 0.95rem;
+            color: var(--text-heading);
+            margin-bottom: 1.5rem;
+            line-height: 1.5;
+            font-style: italic;
+        }
+
+        .SPAM .analyzed-text-quote { border-left-color: var(--spam-red); }
+        .HAM .analyzed-text-quote { border-left-color: var(--ham-green); }
+
+        /* Multi-metric Bar */
+        .prob-breakdown {
+            background: rgba(9, 13, 22, 0.5);
+            padding: 1.25rem;
+            border-radius: 0.85rem;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .prob-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+        }
+
+        .bar-wrapper {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 9999px;
+            overflow: hidden;
+            display: flex;
+            gap: 2px;
+        }
+
+        .bar-ham {
+            height: 100%;
+            background: linear-gradient(90deg, #34d399, #10b981);
+            transition: width 0.8s ease-in-out;
+            border-radius: 9999px 0 0 9999px;
+        }
+
+        .bar-spam {
+            height: 100%;
+            background: linear-gradient(90deg, #fb7185, #f43f5e);
+            transition: width 0.8s ease-in-out;
+            border-radius: 0 9999px 9999px 0;
+        }
+
+        /* API Developer View */
+        .api-view {
+            display: none;
+        }
+
+        .code-block {
+            background: #050811;
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.85rem;
+            padding: 1.25rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #a5b4fc;
+            overflow-x: auto;
+            margin-bottom: 1.25rem;
+            position: relative;
+        }
+
+        .code-block header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.85rem;
+            color: var(--text-muted);
+            font-size: 0.75rem;
+        }
+
+        .btn-copy {
+            background: rgba(255, 255, 255, 0.08);
+            border: none;
+            color: var(--text-body);
+            padding: 0.3rem 0.6rem;
+            border-radius: 0.4rem;
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .btn-copy:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Metrics Bar */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2.5rem;
+        }
+
+        .stat-card {
+            background: rgba(18, 24, 38, 0.5);
+            border: 1px solid var(--border-subtle);
+            padding: 1.25rem;
+            border-radius: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: all 0.25s ease;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-glow);
+            transform: translateY(-2px);
+            background: rgba(26, 34, 53, 0.7);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 0.75rem;
+            background: rgba(99, 102, 241, 0.12);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .stat-info .num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-heading);
+        }
+
+        .stat-info .lbl {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Footer */
         footer {
             margin-top: auto;
             text-align: center;
-            padding-top: 2rem;
-            font-size: 0.85rem;
+            padding: 2.5rem 0 1rem 0;
+            font-size: 0.875rem;
             color: var(--text-muted);
+            border-top: 1px solid var(--border-subtle);
         }
 
         footer a {
             color: #a5b4fc;
             text-decoration: none;
+            font-weight: 600;
         }
 
         footer a:hover {
+            color: white;
             text-decoration: underline;
+        }
+
+        @media (max-width: 640px) {
+            .hero h1 { font-size: 2.2rem; }
+            .glass-card { padding: 1.5rem; }
+            .result-top { flex-direction: column; align-items: flex-start; }
+            .confidence-score { text-align: left; width: 100%; }
         }
     </style>
 </head>
 <body>
 
-    <div class="container">
-        <!-- Header -->
-        <header>
-            <div class="badge">
-                <span class="pulse"></span>
-                <span>Scikit-Learn Naive Bayes Model Active</span>
+    <!-- Background Animated Mesh -->
+    <div class="bg-mesh">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="bg-grid"></div>
+
+    <div class="wrapper">
+        <!-- Top Navigation -->
+        <nav>
+            <a href="/" class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="shield-check"></i>
+                </div>
+                <div class="brand-name">Sentinel<span>AI</span></div>
+            </a>
+
+            <div class="nav-status">
+                <span class="status-dot"></span>
+                <span>API Online (Port 5000)</span>
             </div>
-            <h1>SMS & Email Spam Detector</h1>
-            <p class="subtitle">Enter any suspicious message or email below to analyze its spam likelihood in real-time.</p>
-        </header>
+        </nav>
 
-        <!-- Main Input Card -->
-        <div class="main-card">
-            <form action="/predict" method="post" id="spamForm">
-                <div class="form-group">
-                    <label for="message">Message Text to Analyze</label>
-                    <textarea name="message" id="message" placeholder="e.g. Congratulations! You've won a $1,000 Walmart gift card. Click here to claim your reward..." required>{{ message if message else '' }}</textarea>
-                    
-                    <!-- Quick Sample Pills -->
-                    <div class="samples-container">
-                        <span class="samples-label">Quick Try:</span>
-                        <button type="button" class="sample-pill" onclick="setSample('WINNER!! As a valued customer you have been selected to receive a £900 prize claim code! Call 09061701461 now!')">🚨 Sample Spam</button>
-                        <button type="button" class="sample-pill" onclick="setSample('Hey Dhruthi, are we still meeting for coffee at 4 PM today?')">💬 Sample Legitimate (Ham)</button>
-                        <button type="button" class="sample-pill" onclick="setSample('URGENT! Your mobile banking access has been suspended. Verify your credentials immediately at http://bit.ly/fake-bank')">⚠️ Phishing SMS</button>
-                    </div>
-                </div>
-
-                <button type="submit" class="btn-submit">
-                    <i data-lucide="sparkles"></i>
-                    <span>Analyze Message</span>
-                </button>
-            </form>
-
-            <!-- Results Display -->
-            {% if result_label %}
-            <div class="result-box {{ result_label }}">
-                <div class="result-header">
-                    <div class="result-title">
-                        {% if result_label == 'SPAM' %}
-                            <i data-lucide="shield-alert"></i>
-                            <span>Flagged as SPAM</span>
-                        {% else %}
-                            <i data-lucide="shield-check"></i>
-                            <span>Verified Legitimate (HAM)</span>
-                        {% endif %}
-                    </div>
-                    {% if confidence %}
-                    <div class="confidence-tag">
-                        {{ confidence }}% Confidence
-                    </div>
-                    {% endif %}
-                </div>
-
-                <div class="result-message-preview">
-                    "{{ message }}"
-                </div>
-
-                <div class="prob-bar-container">
-                    <div class="prob-labels">
-                        <span>Ham: {{ prob_ham }}%</span>
-                        <span>Spam: {{ prob_spam }}%</span>
-                    </div>
-                    <div class="progress-track">
-                        <div class="progress-fill-ham" style="width: {{ prob_ham }}%;"></div>
-                        <div class="progress-fill-spam" style="width: {{ prob_spam }}%;"></div>
-                    </div>
-                </div>
-            </div>
-            {% endif %}
-
-            {% if error %}
-            <div class="result-box SPAM">
-                <div class="result-title">
-                    <i data-lucide="alert-circle"></i>
-                    <span>Error</span>
-                </div>
-                <p style="margin-top: 0.5rem;">{{ error }}</p>
-            </div>
-            {% endif %}
+        <!-- Hero Section -->
+        <div class="hero">
+            <h1>AI-Powered <span>Spam & Phishing</span> Detector</h1>
+            <p>Paste any suspicious email or SMS text below. Our Machine Learning pipeline evaluates linguistic patterns in real-time to score spam probability.</p>
         </div>
 
-        <!-- Portfolio Highlights Grid -->
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon"><i data-lucide="brain-circuit"></i></div>
-                <h3>NLP Model Pipeline</h3>
-                <p>Uses CountVectorizer text feature extraction combined with Multinomial Naive Bayes classifier trained on SMS dataset.</p>
+        <!-- Tab Controls -->
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('classifier')">
+                <i data-lucide="sparkles"></i>
+                <span>Interactive Classifier</span>
+            </button>
+            <button class="tab-btn" onclick="switchTab('api')">
+                <i data-lucide="code-2"></i>
+                <span>REST API Playground</span>
+            </button>
+        </div>
+
+        <!-- Main Glassmorphism Card -->
+        <div class="glass-card">
+            
+            <!-- TAB 1: CLASSIFIER -->
+            <div id="tab-classifier">
+                <form action="/predict" method="post" id="classifierForm">
+                    <div class="input-header">
+                        <label for="message">
+                            <i data-lucide="message-square-text" style="width: 18px; height: 18px; color: var(--primary);"></i>
+                            <span>Message Content</span>
+                        </label>
+                        <span class="char-counter" id="charCount">0 characters</span>
+                    </div>
+
+                    <textarea name="message" id="message" placeholder="Type or paste any email/SMS text here to evaluate..." required oninput="updateCounter()">{{ message if message else '' }}</textarea>
+
+                    <div class="chips-title">Or test with pre-built test samples:</div>
+                    <div class="chips-group">
+                        <button type="button" class="chip spam-chip" onclick="setSample('WINNER!! You have won a £1,000 cash prize claim code! Call 09061701461 right now to claim!')">
+                            <i data-lucide="alert-triangle" style="width: 14px; height: 14px; color: var(--spam-red);"></i>
+                            <span>Prize Winner Scam</span>
+                        </button>
+                        <button type="button" class="chip spam-chip" onclick="setSample('URGENT: Your bank account access is locked due to suspicious activity. Verify credentials immediately at http://secure-banking-fake.com')">
+                            <i data-lucide="shield-alert" style="width: 14px; height: 14px; color: var(--spam-red);"></i>
+                            <span>Phishing Alert</span>
+                        </button>
+                        <button type="button" class="chip ham-chip" onclick="setSample('Hi Dhruthi, could you please review the updated project proposal document when you get a chance?')">
+                            <i data-lucide="check-circle-2" style="width: 14px; height: 14px; color: var(--ham-green);"></i>
+                            <span>Work Project Email</span>
+                        </button>
+                        <button type="button" class="chip ham-chip" onclick="setSample('Hey! Are we still meeting for lunch at 1:30 PM today?')">
+                            <i data-lucide="coffee" style="width: 14px; height: 14px; color: var(--ham-green);"></i>
+                            <span>Casual Chat</span>
+                        </button>
+                    </div>
+
+                    <button type="submit" class="btn-analyze">
+                        <i data-lucide="cpu"></i>
+                        <span>Run Machine Learning Inference</span>
+                    </button>
+                </form>
+
+                <!-- Result Card -->
+                {% if result_label %}
+                <div class="result-container {{ result_label }}">
+                    <div class="result-top">
+                        <div class="result-banner">
+                            <div class="result-badge-icon">
+                                {% if result_label == 'SPAM' %}
+                                    <i data-lucide="shield-alert" style="width: 28px; height: 28px;"></i>
+                                {% else %}
+                                    <i data-lucide="shield-check" style="width: 28px; height: 28px;"></i>
+                                {% endif %}
+                            </div>
+                            <div class="result-title-text">
+                                <h2>
+                                    {% if result_label == 'SPAM' %}
+                                        Flagged as SPAM / PHISHING
+                                    {% else %}
+                                        Verified Legitimate (HAM)
+                                    {% endif %}
+                                </h2>
+                                <p>Evaluated via Naive Bayes NLP Vectorizer</p>
+                            </div>
+                        </div>
+
+                        {% if confidence %}
+                        <div class="confidence-score">
+                            <div class="confidence-val">{{ confidence }}%</div>
+                            <div class="confidence-lbl">Probability Score</div>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <div class="analyzed-text-quote">
+                        "{{ message }}"
+                    </div>
+
+                    <div class="prob-breakdown">
+                        <div class="prob-header">
+                            <span style="color: var(--ham-green);">Legitimate (HAM): {{ prob_ham }}%</span>
+                            <span style="color: var(--spam-red);">Spam Likelihood: {{ prob_spam }}%</span>
+                        </div>
+                        <div class="bar-wrapper">
+                            <div class="bar-ham" style="width: {{ prob_ham }}%;"></div>
+                            <div class="bar-spam" style="width: {{ prob_spam }}%;"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if error %}
+                <div class="result-container SPAM">
+                    <div class="result-banner">
+                        <div class="result-badge-icon" style="background: var(--spam-red);">
+                            <i data-lucide="alert-circle"></i>
+                        </div>
+                        <div class="result-title-text">
+                            <h2 style="color: var(--spam-red);">Input Error</h2>
+                            <p>{{ error }}</p>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
             </div>
-            <div class="feature-card">
-                <div class="feature-icon"><i data-lucide="zap"></i></div>
-                <h3>Real-Time Inference</h3>
-                <p>Fast inference (<10ms execution time) with instant probability distribution output.</p>
+
+            <!-- TAB 2: API PLAYGROUND -->
+            <div id="tab-api" class="api-view">
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-heading); margin-bottom: 0.5rem;">Headless Developer REST API</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">You can call this model programmatically from any frontend, mobile app, or Python script using the JSON endpoint.</p>
+
+                <div class="code-block">
+                    <header>
+                        <span>cURL Command Request</span>
+                        <button class="btn-copy" onclick="copyCode('curlCmd')"><i data-lucide="copy" style="width: 12px;"></i> Copy</button>
+                    </header>
+                    <code id="curlCmd">curl -X POST http://localhost:5000/api/predict \
+  -H "Content-Type: application/json" \
+  -d '{"message": "WINNER! Claim your $1000 prize now"}'</code>
+                </div>
+
+                <div class="code-block">
+                    <header>
+                        <span>JSON Response Format (200 OK)</span>
+                    </header>
+                    <code>{
+  "status": "success",
+  "message": "WINNER! Claim your $1000 prize now",
+  "result": "SPAM",
+  "probabilities": {
+    "spam_percent": 99.96,
+    "ham_percent": 0.04
+  }
+}</code>
+                </div>
             </div>
-            <div class="feature-card">
-                <div class="feature-icon"><i data-lucide="code"></i></div>
-                <h3>REST API Endpoint</h3>
-                <p>Exposes <code>POST /api/predict</code> accepting JSON payload for headless developer integrations.</p>
+        </div>
+
+        <!-- Metrics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon"><i data-lucide="layers"></i></div>
+                <div class="stat-info">
+                    <div class="num">MultinomialNB</div>
+                    <div class="lbl">Algorithm Model</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i data-lucide="target"></i></div>
+                <div class="stat-info">
+                    <div class="num">98.4%</div>
+                    <div class="lbl">Test Accuracy</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon"><i data-lucide="zap"></i></div>
+                <div class="stat-info">
+                    <div class="num">&lt; 10ms</div>
+                    <div class="lbl">Inference Latency</div>
+                </div>
             </div>
         </div>
 
         <!-- Footer -->
         <footer>
-            <p>Developed by <strong>Dhruthi Sannu</strong> • <a href="https://github.com/DhruthiSannu11/spam-mail-detection" target="_blank">View on GitHub</a></p>
+            <p>Designed & Developed by <strong>Dhruthi Sannu</strong> • <a href="https://github.com/DhruthiSannu11/spam-mail-detection" target="_blank"><i data-lucide="github" style="width: 14px; height: 14px; vertical-align: middle;"></i> View GitHub Repository</a></p>
         </footer>
     </div>
 
     <script>
         lucide.createIcons();
 
-        function setSample(text) {
-            document.getElementById('message').value = text;
+        function updateCounter() {
+            const val = document.getElementById('message').value;
+            document.getElementById('charCount').innerText = `${val.length} characters`;
         }
+
+        function setSample(text) {
+            const txt = document.getElementById('message');
+            txt.value = text;
+            updateCounter();
+            txt.focus();
+        }
+
+        function switchTab(tab) {
+            const tabClass = document.getElementById('tab-classifier');
+            const tabApi = document.getElementById('tab-api');
+            const btns = document.querySelectorAll('.tab-btn');
+
+            if (tab === 'classifier') {
+                tabClass.style.display = 'block';
+                tabApi.style.display = 'none';
+                btns[0].classList.add('active');
+                btns[1].classList.remove('active');
+            } else {
+                tabClass.style.display = 'none';
+                tabApi.style.display = 'block';
+                btns[0].classList.remove('active');
+                btns[1].classList.add('active');
+            }
+        }
+
+        function copyCode(id) {
+            const text = document.getElementById(id).innerText;
+            navigator.clipboard.writeText(text);
+            alert('cURL command copied to clipboard!');
+        }
+
+        updateCounter();
     </script>
 </body>
 </html>
