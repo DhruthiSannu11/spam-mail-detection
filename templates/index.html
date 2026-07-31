@@ -2,58 +2,470 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SMS Spam Detection</title>
+    <title>AI Spam & Phishing Mail Classifier | Machine Learning Demo</title>
+    <meta name="description" content="AI-powered SMS and Email Spam Detection web application using Naive Bayes Machine Learning Pipeline.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
     <style>
-        body {
-    
-            background-image: url('https://ventraip.com.au/wp-content/uploads/2019/01/Identifying-Email-Spam-e1546917445161.png');
-            background-size: cover;
-            color: white;
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: rgba(30, 41, 59, 0.7);
+            --border-color: rgba(255, 255, 255, 0.1);
+            --accent-primary: #6366f1;
+            --accent-primary-hover: #4f46e5;
+            --spam-color: #ef4444;
+            --spam-bg: rgba(239, 68, 68, 0.15);
+            --ham-color: #10b981;
+            --ham-bg: rgba(16, 185, 129, 0.15);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
         }
-        .card {
-            background-color: rgba(0, 0, 0, 0.7); /* Add some transparency to the card background */
-            width: 50%;
-            margin: 50px auto;
-            padding: 20px;
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 50% 0%, #1e1b4b 0%, #0f172a 70%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem 1rem;
         }
-        .card-header {
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+        }
+
+        header {
             text-align: center;
+            margin-bottom: 2.5rem;
         }
-        form {
-            text-align: center;
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.15);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1rem;
         }
+
+        .badge .pulse {
+            width: 8px;
+            height: 8px;
+            background-color: #10b981;
+            border-radius: 50%;
+            box-shadow: 0 0 8px #10b981;
+            animation: pulse-anim 2s infinite;
+        }
+
+        @keyframes pulse-anim {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.025em;
+            margin-bottom: 0.75rem;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.5;
+        }
+
+        .main-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
         label {
-            margin-bottom: 30px; /* Adjust the margin between the label and the input field */
-            display: block; /* Ensures each label and input pair appears on a new line */
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
         }
-        p {
-            text-align: center; /* Center-align the Prediction p tag */
+
+        textarea {
+            width: 100%;
+            height: 120px;
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
+        }
+
+        .samples-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+
+        .samples-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .sample-pill {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #cbd5e1;
+            padding: 0.3rem 0.75rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .sample-pill:hover {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--accent-primary);
+            color: white;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent-primary) 0%, #4338ca 100%);
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: transform 0.15s ease, box-shadow 0.2s ease;
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* Results Card */
+        .result-box {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-box.SPAM {
+            background: var(--spam-bg);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .result-box.HAM {
+            background: var(--ham-bg);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .result-title {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .result-box.SPAM .result-title { color: var(--spam-color); }
+        .result-box.HAM .result-title { color: var(--ham-color); }
+
+        .confidence-tag {
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.25rem 0.75rem;
+            border-radius: 9999px;
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .result-message-preview {
+            background: rgba(15, 23, 42, 0.5);
+            padding: 0.85rem 1rem;
+            border-radius: 0.6rem;
+            font-size: 0.9rem;
+            color: #e2e8f0;
+            margin-bottom: 1.25rem;
+            border-left: 3px solid rgba(255, 255, 255, 0.2);
+            font-style: italic;
+        }
+
+        .prob-bar-container {
+            margin-top: 1rem;
+        }
+
+        .prob-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+        }
+
+        .progress-track {
+            height: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: 9999px;
+            overflow: hidden;
+            display: flex;
+        }
+
+        .progress-fill-spam {
+            background: linear-gradient(90deg, #f87171, #ef4444);
+            height: 100%;
+            transition: width 0.6s ease;
+        }
+
+        .progress-fill-ham {
+            background: linear-gradient(90deg, #34d399, #10b981);
+            height: 100%;
+            transition: width 0.6s ease;
+        }
+
+        /* Feature Section for Portfolio */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.25rem;
+            margin-top: 2rem;
+        }
+
+        .feature-card {
+            background: rgba(30, 41, 59, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 1.25rem;
+            border-radius: 0.85rem;
+            text-align: left;
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--accent-primary);
+            border-radius: 0.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+        }
+
+        .feature-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding-top: 2rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        footer a {
+            color: #a5b4fc;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
         }
     </style>
 </head>
 <body>
+
     <div class="container">
-        <div class="row">
-            <div class="card">
-                <div class="card-header">
-                    <h1>SMS Spam Detection</h1>
-                    <label for="message">Enter your message:</label>
+        <!-- Header -->
+        <header>
+            <div class="badge">
+                <span class="pulse"></span>
+                <span>Scikit-Learn Naive Bayes Model Active</span>
+            </div>
+            <h1>SMS & Email Spam Detector</h1>
+            <p class="subtitle">Enter any suspicious message or email below to analyze its spam likelihood in real-time.</p>
+        </header>
+
+        <!-- Main Input Card -->
+        <div class="main-card">
+            <form action="/predict" method="post" id="spamForm">
+                <div class="form-group">
+                    <label for="message">Message Text to Analyze</label>
+                    <textarea name="message" id="message" placeholder="e.g. Congratulations! You've won a $1,000 Walmart gift card. Click here to claim your reward..." required>{{ message if message else '' }}</textarea>
+                    
+                    <!-- Quick Sample Pills -->
+                    <div class="samples-container">
+                        <span class="samples-label">Quick Try:</span>
+                        <button type="button" class="sample-pill" onclick="setSample('WINNER!! As a valued customer you have been selected to receive a £900 prize claim code! Call 09061701461 now!')">🚨 Sample Spam</button>
+                        <button type="button" class="sample-pill" onclick="setSample('Hey Dhruthi, are we still meeting for coffee at 4 PM today?')">💬 Sample Legitimate (Ham)</button>
+                        <button type="button" class="sample-pill" onclick="setSample('URGENT! Your mobile banking access has been suspended. Verify your credentials immediately at http://bit.ly/fake-bank')">⚠️ Phishing SMS</button>
+                    </div>
                 </div>
-                <div>
-                    <form action="/predict" method="post">
-                        <input type="text" name="message" id="message" required>
-                        <button type="submit">Predict</button>
-                    </form>
-                    {% if message %}
-                        <p>Your message: {{ message }}</p>
-                        <p>Prediction: {{ result_label }}</p>
+
+                <button type="submit" class="btn-submit">
+                    <i data-lucide="sparkles"></i>
+                    <span>Analyze Message</span>
+                </button>
+            </form>
+
+            <!-- Results Display -->
+            {% if result_label %}
+            <div class="result-box {{ result_label }}">
+                <div class="result-header">
+                    <div class="result-title">
+                        {% if result_label == 'SPAM' %}
+                            <i data-lucide="shield-alert"></i>
+                            <span>Flagged as SPAM</span>
+                        {% else %}
+                            <i data-lucide="shield-check"></i>
+                            <span>Verified Legitimate (HAM)</span>
+                        {% endif %}
+                    </div>
+                    {% if confidence %}
+                    <div class="confidence-tag">
+                        {{ confidence }}% Confidence
+                    </div>
                     {% endif %}
                 </div>
+
+                <div class="result-message-preview">
+                    "{{ message }}"
+                </div>
+
+                <div class="prob-bar-container">
+                    <div class="prob-labels">
+                        <span>Ham: {{ prob_ham }}%</span>
+                        <span>Spam: {{ prob_spam }}%</span>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill-ham" style="width: {{ prob_ham }}%;"></div>
+                        <div class="progress-fill-spam" style="width: {{ prob_spam }}%;"></div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="result-box SPAM">
+                <div class="result-title">
+                    <i data-lucide="alert-circle"></i>
+                    <span>Error</span>
+                </div>
+                <p style="margin-top: 0.5rem;">{{ error }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Portfolio Highlights Grid -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="brain-circuit"></i></div>
+                <h3>NLP Model Pipeline</h3>
+                <p>Uses CountVectorizer text feature extraction combined with Multinomial Naive Bayes classifier trained on SMS dataset.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="zap"></i></div>
+                <h3>Real-Time Inference</h3>
+                <p>Fast inference (<10ms execution time) with instant probability distribution output.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon"><i data-lucide="code"></i></div>
+                <h3>REST API Endpoint</h3>
+                <p>Exposes <code>POST /api/predict</code> accepting JSON payload for headless developer integrations.</p>
             </div>
         </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>Developed by <strong>Dhruthi Sannu</strong> • <a href="https://github.com/DhruthiSannu11/spam-mail-detection" target="_blank">View on GitHub</a></p>
+        </footer>
     </div>
+
+    <script>
+        lucide.createIcons();
+
+        function setSample(text) {
+            document.getElementById('message').value = text;
+        }
+    </script>
 </body>
 </html>
