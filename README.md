@@ -1,11 +1,11 @@
-# 🛡️ Sentinel AI — Email & SMS Spam Classifier
+# 🛡️ SpamDetect AI — Email & SMS Spam Classifier
 
 [![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.0%2B-green.svg)](https://flask.palletsprojects.org/)
 [![Scikit-Learn](https://img.shields.io/badge/Scikit--Learn-1.8%2B-orange.svg)](https://scikit-learn.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-**Sentinel AI** is an end-to-end Machine Learning web application and REST API for real-time classification of SMS and email messages into **SPAM / PHISHING** or **HAM (Legitimate)**. Built with **Python**, **Scikit-Learn**, **Flask**, and a modern glassmorphic dashboard interface.
+**SpamDetect AI** is an end-to-end Machine Learning web application and REST API for real-time classification of SMS and email messages into **SPAM / PHISHING** or **HAM (Legitimate)**. Built with **Python**, **Scikit-Learn**, **Flask**, and a modern glassmorphic dashboard interface.
 
 ---
 

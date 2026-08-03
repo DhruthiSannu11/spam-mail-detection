@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sentinel AI | Advanced Email & SMS Spam Classifier</title>
-    <meta name="description" content="Next-generation AI Spam & Phishing Detection powered by Naive Bayes Machine Learning and Flask REST API.">
+    <title>SpamDetect AI | Deep Learning Transformer Spam & Phishing Detector</title>
+    <meta name="description" content="State-of-the-art Spam & Phishing Detection powered by DistilBERT Deep Learning Transformer model and Flask REST API.">
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,23 +13,22 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <style>
         :root {
-            --bg-body: #090d16;
-            --bg-card: rgba(18, 24, 38, 0.75);
-            --bg-card-hover: rgba(26, 34, 53, 0.85);
-            --border-glow: rgba(99, 102, 241, 0.2);
+            --bg-body: #080b12;
+            --bg-card: rgba(16, 22, 36, 0.85);
+            --border-glow: rgba(99, 102, 241, 0.25);
             --border-subtle: rgba(255, 255, 255, 0.08);
             
             --primary: #6366f1;
-            --primary-glow: rgba(99, 102, 241, 0.4);
+            --primary-glow: rgba(99, 102, 241, 0.45);
             --primary-hover: #4f46e5;
             
             --spam-red: #f43f5e;
-            --spam-glow: rgba(244, 63, 94, 0.3);
-            --spam-bg: rgba(244, 63, 94, 0.1);
+            --spam-glow: rgba(244, 63, 94, 0.35);
+            --spam-bg: rgba(244, 63, 94, 0.12);
             
             --ham-green: #10b981;
-            --ham-glow: rgba(16, 185, 129, 0.3);
-            --ham-bg: rgba(16, 185, 129, 0.1);
+            --ham-glow: rgba(16, 185, 129, 0.35);
+            --ham-bg: rgba(16, 185, 129, 0.12);
             
             --text-heading: #f8fafc;
             --text-body: #cbd5e1;
@@ -53,7 +52,7 @@
             flex-direction: column;
         }
 
-        /* Animated Background Gradients & Mesh */
+        /* Animated Mesh Background */
         .bg-mesh {
             position: fixed;
             top: 0;
@@ -68,50 +67,24 @@
         .orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(100px);
-            opacity: 0.35;
-            animation: floatOrb 20s infinite alternate ease-in-out;
+            filter: blur(110px);
+            opacity: 0.38;
+            animation: floatOrb 22s infinite alternate ease-in-out;
         }
 
-        .orb-1 {
-            width: 500px;
-            height: 500px;
-            background: #4f46e5;
-            top: -10%;
-            left: -10%;
-        }
-
-        .orb-2 {
-            width: 450px;
-            height: 450px;
-            background: #e11d48;
-            bottom: -10%;
-            right: -10%;
-            animation-delay: -7s;
-        }
-
-        .orb-3 {
-            width: 350px;
-            height: 350px;
-            background: #059669;
-            top: 40%;
-            left: 45%;
-            animation-delay: -14s;
-        }
+        .orb-1 { width: 550px; height: 550px; background: #4f46e5; top: -10%; left: -10%; }
+        .orb-2 { width: 500px; height: 500px; background: #e11d48; bottom: -10%; right: -10%; animation-delay: -7s; }
+        .orb-3 { width: 400px; height: 400px; background: #059669; top: 40%; left: 40%; animation-delay: -14s; }
 
         @keyframes floatOrb {
             0% { transform: translate(0, 0) scale(1); }
-            50% { transform: translate(60px, 40px) scale(1.1); }
-            100% { transform: translate(-40px, 80px) scale(0.95); }
+            50% { transform: translate(70px, 50px) scale(1.08); }
+            100% { transform: translate(-50px, 90px) scale(0.95); }
         }
 
-        /* Grid Overlay */
         .bg-grid {
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0; width: 100%; height: 100%;
             background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
             background-size: 32px 32px;
             z-index: -1;
@@ -119,14 +92,14 @@
         }
 
         .wrapper {
-            max-width: 1000px;
+            max-width: 1020px;
             margin: 0 auto;
             padding: 2.5rem 1.25rem;
             width: 100%;
             flex: 1;
         }
 
-        /* Top Navbar */
+        /* Navigation Header */
         nav {
             display: flex;
             align-items: center;
@@ -139,68 +112,82 @@
         .brand {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.85rem;
             text-decoration: none;
         }
 
         .brand-icon {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
             border-radius: 0.85rem;
             display: flex;
             align-items: center;
             justify-content: center;
             color: white;
-            box-shadow: 0 0 20px var(--primary-glow);
+            box-shadow: 0 0 22px var(--primary-glow);
         }
 
         .brand-name {
-            font-size: 1.35rem;
+            font-size: 1.4rem;
             font-weight: 800;
             color: var(--text-heading);
             letter-spacing: -0.03em;
         }
 
-        .brand-name span {
-            color: var(--primary);
-        }
+        .brand-name span { color: var(--primary); }
 
         .nav-status {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            background: rgba(16, 185, 129, 0.1);
-            border: 1px solid rgba(16, 185, 129, 0.25);
-            color: #34d399;
-            padding: 0.4rem 0.85rem;
+            gap: 0.55rem;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.3);
+            color: #a5b4fc;
+            padding: 0.45rem 0.95rem;
             border-radius: 9999px;
             font-size: 0.825rem;
             font-weight: 600;
         }
 
         .status-dot {
-            width: 7px;
-            height: 7px;
+            width: 8px;
+            height: 8px;
             background: #10b981;
             border-radius: 50%;
-            box-shadow: 0 0 8px #10b981;
-            animation: blink 1.8s infinite;
+            box-shadow: 0 0 10px #10b981;
+            animation: pulse 1.8s infinite;
         }
 
-        @keyframes blink {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.4; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.85); }
         }
 
         /* Hero Header */
         .hero {
             text-align: center;
-            margin-bottom: 3rem;
+            margin-bottom: 2.75rem;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.12);
+            border: 1px solid rgba(99, 102, 241, 0.25);
+            color: #a5b4fc;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
         }
 
         .hero h1 {
-            font-size: 3rem;
+            font-size: 3.1rem;
             font-weight: 800;
             color: var(--text-heading);
             line-height: 1.15;
@@ -217,18 +204,18 @@
         .hero p {
             font-size: 1.1rem;
             color: var(--text-muted);
-            max-width: 620px;
+            max-width: 640px;
             margin: 0 auto;
             line-height: 1.6;
         }
 
-        /* Mode Switch Tabs */
+        /* Navigation Tabs */
         .tab-bar {
             display: flex;
             justify-content: center;
             gap: 0.5rem;
             margin-bottom: 2rem;
-            background: rgba(15, 23, 42, 0.6);
+            background: rgba(15, 23, 42, 0.7);
             padding: 0.35rem;
             border-radius: 0.85rem;
             border: 1px solid var(--border-subtle);
@@ -241,7 +228,7 @@
             background: transparent;
             border: none;
             color: var(--text-muted);
-            padding: 0.6rem 1.25rem;
+            padding: 0.65rem 1.35rem;
             border-radius: 0.6rem;
             font-size: 0.9rem;
             font-weight: 600;
@@ -255,35 +242,31 @@
         .tab-btn.active {
             background: rgba(99, 102, 241, 0.2);
             color: white;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(99, 102, 241, 0.35);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
         }
 
-        /* Glassmorphism Main Card */
+        /* Main Glass Card */
         .glass-card {
             background: var(--bg-card);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             border: 1px solid var(--border-glow);
             border-radius: 1.5rem;
             padding: 2.25rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
             position: relative;
             overflow: hidden;
-            transition: border-color 0.3s ease;
         }
 
         .glass-card::before {
             content: '';
             position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
+            top: 0; left: 0; right: 0; height: 2px;
             background: linear-gradient(90deg, transparent, var(--primary), transparent);
         }
 
-        /* Textarea & Inputs */
+        /* Input Controls */
         .input-header {
             display: flex;
             justify-content: space-between;
@@ -309,7 +292,7 @@
         textarea {
             width: 100%;
             height: 140px;
-            background: rgba(9, 13, 22, 0.7);
+            background: rgba(8, 11, 18, 0.8);
             border: 1px solid var(--border-subtle);
             border-radius: 1rem;
             padding: 1.1rem;
@@ -325,10 +308,10 @@
             outline: none;
             border-color: var(--primary);
             box-shadow: 0 0 0 4px var(--primary-glow);
-            background: rgba(9, 13, 22, 0.9);
+            background: rgba(8, 11, 18, 0.95);
         }
 
-        /* Preset Chips */
+        /* Chips */
         .chips-title {
             font-size: 0.8rem;
             text-transform: uppercase;
@@ -367,17 +350,9 @@
             transform: translateY(-1px);
         }
 
-        .chip.spam-chip:hover {
-            background: rgba(244, 63, 94, 0.15);
-            border-color: var(--spam-red);
-        }
+        .chip.spam-chip:hover { background: rgba(244, 63, 94, 0.15); border-color: var(--spam-red); }
+        .chip.ham-chip:hover { background: rgba(16, 185, 129, 0.15); border-color: var(--ham-green); }
 
-        .chip.ham-chip:hover {
-            background: rgba(16, 185, 129, 0.15);
-            border-color: var(--ham-green);
-        }
-
-        /* Submit Button */
         .btn-analyze {
             width: 100%;
             background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
@@ -402,17 +377,12 @@
             background: linear-gradient(135deg, #818cf8 0%, #4f46e5 100%);
         }
 
-        .btn-analyze:active {
-            transform: translateY(0);
-        }
-
-        /* Analysis Result Showcase Card */
+        /* Result Section */
         .result-container {
             margin-top: 2rem;
             padding: 1.75rem;
             border-radius: 1.25rem;
             animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-            position: relative;
         }
 
         @keyframes slideUp {
@@ -457,15 +427,8 @@
             color: white;
         }
 
-        .SPAM .result-badge-icon {
-            background: var(--spam-red);
-            box-shadow: 0 0 20px var(--spam-glow);
-        }
-
-        .HAM .result-badge-icon {
-            background: var(--ham-green);
-            box-shadow: 0 0 20px var(--ham-glow);
-        }
+        .SPAM .result-badge-icon { background: var(--spam-red); box-shadow: 0 0 22px var(--spam-glow); }
+        .HAM .result-badge-icon { background: var(--ham-green); box-shadow: 0 0 22px var(--ham-glow); }
 
         .result-title-text h2 {
             font-size: 1.5rem;
@@ -483,7 +446,7 @@
 
         .confidence-score {
             text-align: right;
-            background: rgba(9, 13, 22, 0.6);
+            background: rgba(8, 11, 18, 0.65);
             padding: 0.6rem 1.1rem;
             border-radius: 0.85rem;
             border: 1px solid var(--border-subtle);
@@ -504,13 +467,13 @@
         }
 
         .analyzed-text-quote {
-            background: rgba(9, 13, 22, 0.7);
+            background: rgba(8, 11, 18, 0.75);
             border-left: 4px solid var(--primary);
             padding: 1rem 1.25rem;
             border-radius: 0 0.75rem 0.75rem 0;
             font-size: 0.95rem;
             color: var(--text-heading);
-            margin-bottom: 1.5rem;
+            margin-bottom: 1.25rem;
             line-height: 1.5;
             font-style: italic;
         }
@@ -518,9 +481,35 @@
         .SPAM .analyzed-text-quote { border-left-color: var(--spam-red); }
         .HAM .analyzed-text-quote { border-left-color: var(--ham-green); }
 
-        /* Multi-metric Bar */
+        /* Key Indicators Badges */
+        .indicators-box {
+            margin-bottom: 1.25rem;
+        }
+
+        .indicators-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+        }
+
+        .indicator-tag {
+            display: inline-block;
+            background: rgba(244, 63, 94, 0.18);
+            border: 1px solid rgba(244, 63, 94, 0.35);
+            color: #fda4af;
+            padding: 0.25rem 0.65rem;
+            border-radius: 0.5rem;
+            font-size: 0.8rem;
+            font-family: 'JetBrains Mono', monospace;
+            margin-right: 0.4rem;
+            margin-bottom: 0.4rem;
+        }
+
+        /* Probability Bar */
         .prob-breakdown {
-            background: rgba(9, 13, 22, 0.5);
+            background: rgba(8, 11, 18, 0.55);
             padding: 1.25rem;
             border-radius: 0.85rem;
             border: 1px solid var(--border-subtle);
@@ -540,27 +529,22 @@
             border-radius: 9999px;
             overflow: hidden;
             display: flex;
-            gap: 2px;
         }
 
         .bar-ham {
             height: 100%;
             background: linear-gradient(90deg, #34d399, #10b981);
             transition: width 0.8s ease-in-out;
-            border-radius: 9999px 0 0 9999px;
         }
 
         .bar-spam {
             height: 100%;
             background: linear-gradient(90deg, #fb7185, #f43f5e);
             transition: width 0.8s ease-in-out;
-            border-radius: 0 9999px 9999px 0;
         }
 
-        /* API Developer View */
-        .api-view {
-            display: none;
-        }
+        /* REST API Playground */
+        .api-view { display: none; }
 
         .code-block {
             background: #050811;
@@ -572,7 +556,6 @@
             color: #a5b4fc;
             overflow-x: auto;
             margin-bottom: 1.25rem;
-            position: relative;
         }
 
         .code-block header {
@@ -599,21 +582,18 @@
             gap: 0.3rem;
         }
 
-        .btn-copy:hover {
-            background: var(--primary);
-            color: white;
-        }
+        .btn-copy:hover { background: var(--primary); color: white; }
 
-        /* Metrics Bar */
+        /* Stat Cards */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 1rem;
             margin-top: 2.5rem;
         }
 
         .stat-card {
-            background: rgba(18, 24, 38, 0.5);
+            background: rgba(16, 22, 36, 0.6);
             border: 1px solid var(--border-subtle);
             padding: 1.25rem;
             border-radius: 1rem;
@@ -626,14 +606,14 @@
         .stat-card:hover {
             border-color: var(--border-glow);
             transform: translateY(-2px);
-            background: rgba(26, 34, 53, 0.7);
+            background: rgba(24, 32, 50, 0.8);
         }
 
         .stat-icon {
             width: 44px;
             height: 44px;
             border-radius: 0.75rem;
-            background: rgba(99, 102, 241, 0.12);
+            background: rgba(99, 102, 241, 0.15);
             color: var(--primary);
             display: flex;
             align-items: center;
@@ -642,7 +622,7 @@
 
         .stat-info .num {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 1.25rem;
+            font-size: 1.15rem;
             font-weight: 700;
             color: var(--text-heading);
         }
@@ -652,7 +632,6 @@
             color: var(--text-muted);
         }
 
-        /* Footer */
         footer {
             margin-top: auto;
             text-align: center;
@@ -662,28 +641,12 @@
             border-top: 1px solid var(--border-subtle);
         }
 
-        footer a {
-            color: #a5b4fc;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        footer a:hover {
-            color: white;
-            text-decoration: underline;
-        }
-
-        @media (max-width: 640px) {
-            .hero h1 { font-size: 2.2rem; }
-            .glass-card { padding: 1.5rem; }
-            .result-top { flex-direction: column; align-items: flex-start; }
-            .confidence-score { text-align: left; width: 100%; }
-        }
+        footer a { color: #a5b4fc; text-decoration: none; font-weight: 600; }
+        footer a:hover { color: white; text-decoration: underline; }
     </style>
 </head>
 <body>
 
-    <!-- Background Animated Mesh -->
     <div class="bg-mesh">
         <div class="orb orb-1"></div>
         <div class="orb orb-2"></div>
@@ -692,28 +655,29 @@
     <div class="bg-grid"></div>
 
     <div class="wrapper">
-        <!-- Top Navigation -->
         <nav>
             <a href="/" class="brand">
                 <div class="brand-icon">
                     <i data-lucide="shield-check"></i>
                 </div>
-                <div class="brand-name">Sentinel<span>AI</span></div>
+                <div class="brand-name">SpamDetect<span>AI</span></div>
             </a>
 
             <div class="nav-status">
                 <span class="status-dot"></span>
-                <span>API Online (Port 5000)</span>
+                <span>DistilBERT Transformer Loaded</span>
             </div>
         </nav>
 
-        <!-- Hero Section -->
         <div class="hero">
-            <h1>AI-Powered <span>Spam & Phishing</span> Detector</h1>
-            <p>Paste any suspicious email or SMS text below. Our Machine Learning pipeline evaluates linguistic patterns in real-time to score spam probability.</p>
+            <div class="hero-badge">
+                <i data-lucide="cpu" style="width: 14px; height: 14px;"></i>
+                <span>Deep Learning Architecture</span>
+            </div>
+            <h1>Transformer-Powered <span>Spam Detection</span></h1>
+            <p>Paste any suspicious email or text message below. Our fine-tuned DistilBERT transformer computes contextual embeddings to detect subtle spam & phishing attempts.</p>
         </div>
 
-        <!-- Tab Controls -->
         <div class="tab-bar">
             <button class="tab-btn active" onclick="switchTab('classifier')">
                 <i data-lucide="sparkles"></i>
@@ -721,14 +685,11 @@
             </button>
             <button class="tab-btn" onclick="switchTab('api')">
                 <i data-lucide="code-2"></i>
-                <span>REST API Playground</span>
+                <span>REST API Documentation</span>
             </button>
         </div>
 
-        <!-- Main Glassmorphism Card -->
         <div class="glass-card">
-            
-            <!-- TAB 1: CLASSIFIER -->
             <div id="tab-classifier">
                 <form action="/predict" method="post" id="classifierForm">
                     <div class="input-header">
@@ -739,7 +700,7 @@
                         <span class="char-counter" id="charCount">0 characters</span>
                     </div>
 
-                    <textarea name="message" id="message" placeholder="Type or paste any email/SMS text here to evaluate..." required oninput="updateCounter()">{{ message if message else '' }}</textarea>
+                    <textarea name="message" id="message" placeholder="Type or paste any email/SMS text here..." required oninput="updateCounter()">{{ message if message else '' }}</textarea>
 
                     <div class="chips-title">Or test with pre-built test samples:</div>
                     <div class="chips-group">
@@ -763,11 +724,10 @@
 
                     <button type="submit" class="btn-analyze">
                         <i data-lucide="cpu"></i>
-                        <span>Run Machine Learning Inference</span>
+                        <span>Run Transformer Deep Learning Inference</span>
                     </button>
                 </form>
 
-                <!-- Result Card -->
                 {% if result_label %}
                 <div class="result-container {{ result_label }}">
                     <div class="result-top">
@@ -787,7 +747,7 @@
                                         Verified Legitimate (HAM)
                                     {% endif %}
                                 </h2>
-                                <p>Evaluated via Naive Bayes NLP Vectorizer</p>
+                                <p>Evaluated via DistilBERT Deep Learning Transformer</p>
                             </div>
                         </div>
 
@@ -802,6 +762,15 @@
                     <div class="analyzed-text-quote">
                         "{{ message }}"
                     </div>
+
+                    {% if flagged_words and flagged_words|length > 0 %}
+                    <div class="indicators-box">
+                        <div class="indicators-title">Detected Spam Indicators:</div>
+                        {% for word in flagged_words %}
+                        <span class="indicator-tag">{{ word }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
 
                     <div class="prob-breakdown">
                         <div class="prob-header">
@@ -823,7 +792,7 @@
                             <i data-lucide="alert-circle"></i>
                         </div>
                         <div class="result-title-text">
-                            <h2 style="color: var(--spam-red);">Input Error</h2>
+                            <h2 style="color: var(--spam-red);">Input Notice</h2>
                             <p>{{ error }}</p>
                         </div>
                     </div>
@@ -831,19 +800,19 @@
                 {% endif %}
             </div>
 
-            <!-- TAB 2: API PLAYGROUND -->
+            <!-- API PLAYGROUND -->
             <div id="tab-api" class="api-view">
-                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-heading); margin-bottom: 0.5rem;">Headless Developer REST API</h3>
-                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">You can call this model programmatically from any frontend, mobile app, or Python script using the JSON endpoint.</p>
+                <h3 style="font-size: 1.2rem; font-weight: 700; color: var(--text-heading); margin-bottom: 0.5rem;">Developer REST API Endpoint</h3>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">Integrate our Transformer classification pipeline into your backend, web, or mobile applications.</p>
 
                 <div class="code-block">
                     <header>
-                        <span>cURL Command Request</span>
+                        <span>cURL Request Command</span>
                         <button class="btn-copy" onclick="copyCode('curlCmd')"><i data-lucide="copy" style="width: 12px;"></i> Copy</button>
                     </header>
                     <code id="curlCmd">curl -X POST http://localhost:5000/api/predict \
   -H "Content-Type: application/json" \
-  -d '{"message": "WINNER! Claim your $1000 prize now"}'</code>
+  -d '{"message": "WINNER! You have won a $1000 gift card, click to claim now!"}'</code>
                 </div>
 
                 <div class="code-block">
@@ -852,43 +821,44 @@
                     </header>
                     <code>{
   "status": "success",
-  "message": "WINNER! Claim your $1000 prize now",
+  "model_type": "DistilBERT Transformer",
+  "message": "WINNER! You have won a $1000 gift card...",
   "result": "SPAM",
+  "confidence_percent": 99.85,
   "probabilities": {
-    "spam_percent": 99.96,
-    "ham_percent": 0.04
-  }
+    "spam_percent": 99.85,
+    "ham_percent": 0.15
+  },
+  "detected_indicators": ["WINNER!", "claim", "gift"]
 }</code>
                 </div>
             </div>
         </div>
 
-        <!-- Metrics Cards -->
         <div class="stats-grid">
             <div class="stat-card">
-                <div class="stat-icon"><i data-lucide="layers"></i></div>
+                <div class="stat-icon"><i data-lucide="cpu"></i></div>
                 <div class="stat-info">
-                    <div class="num">MultinomialNB</div>
-                    <div class="lbl">Algorithm Model</div>
+                    <div class="num">DistilBERT</div>
+                    <div class="lbl">Transformer Model</div>
                 </div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon"><i data-lucide="target"></i></div>
                 <div class="stat-info">
-                    <div class="num">98.4%</div>
+                    <div class="num">99.48%</div>
                     <div class="lbl">Test Accuracy</div>
                 </div>
             </div>
             <div class="stat-card">
                 <div class="stat-icon"><i data-lucide="zap"></i></div>
                 <div class="stat-info">
-                    <div class="num">&lt; 10ms</div>
-                    <div class="lbl">Inference Latency</div>
+                    <div class="num">~15ms</div>
+                    <div class="lbl">Inference Speed</div>
                 </div>
             </div>
         </div>
 
-        <!-- Footer -->
         <footer>
             <p>Designed & Developed by <strong>Dhruthi Sannu</strong> • <a href="https://github.com/DhruthiSannu11/spam-mail-detection" target="_blank"><i data-lucide="github" style="width: 14px; height: 14px; vertical-align: middle;"></i> View GitHub Repository</a></p>
         </footer>
